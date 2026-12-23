@@ -7,6 +7,7 @@ Long-term memory: web findings are saved (REMEMBER) and recalled in later sessio
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 
 from .config import CONFIDENCE_THRESHOLD, chat, chat_json
 from .workflow import StateMachine
@@ -149,8 +150,11 @@ class UdaPlayAgent:
                     f"[{w['url']}] {w['title']}: {w['content']}" for w in run.web
                 )
             result = chat_json(
-                "You are UdaPlay, a video-game research assistant. Answer using ONLY the context "
-                "provided. Combine internal and web information when both help, and say which fact "
+                f"You are UdaPlay, a video-game research assistant. Today's date is {date.today():%B %d, %Y}; "
+                "use it for tense (a release date already past is 'released', not 'set for release'). "
+                "Answer using ONLY the context provided. If only part of the question is supported "
+                "by the context, answer that part, say clearly which part is not supported (never "
+                "guess it) and use confidence 'medium' or 'low'. Combine internal and web information when both help, and say which fact "
                 "came from where; when you rely on long-term memory, mention the date it was learned. If the context does not answer the question, say so plainly and "
                 "set confidence to 'low'. Never invent facts. In 'sources', list only the bracketed "
                 f"source labels you actually relied on, copied exactly, from this list: {allowed}.",

@@ -45,7 +45,11 @@ def evaluate_retrieval(query: str, documents: list[dict]) -> RetrievalEvaluation
         "projects, or games or platforms not covered by the documents are NOT answerable: "
         "mark sufficient=false. Documents starting with '[Learned from an earlier web search on "
         "DATE]' are findings the system saved from the web; they count as valid evidence if they "
-        "directly answer the question and are recent enough for it.",
+        "directly answer the question and are recent enough for it. Be strict: if the "
+        "question asks for several facts (for example a publisher AND a platform), every "
+        "one of them must be explicitly stated in the documents; if any part is missing "
+        "or only guessed, mark sufficient=false and give a confidence of at most 0.5. "
+        "Never fill gaps with outside knowledge.",
         f"Question: {query}\n\nRetrieved documents:\n{docs}",
         RetrievalEvaluation,
     )
@@ -54,7 +58,8 @@ def evaluate_retrieval(query: str, documents: list[dict]) -> RetrievalEvaluation
 def game_web_search(query: str, max_results: int = 4) -> list[dict]:
     """Tool 3: web search through the Tavily API (the fallback tier)."""
     client = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
-    res = client.search(query=query, max_results=max_results, search_depth="advanced")
+    res = client.search(query=query, max_results=max_results, search_depth="advanced",
+                         exclude_domains=["facebook.com", "instagram.com", "youtube.com", "tiktok.com", "pinterest.com"])
     return [
         {"title": r["title"], "url": r["url"], "content": r["content"]}
         for r in res.get("results", [])
