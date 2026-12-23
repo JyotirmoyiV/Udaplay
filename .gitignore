@@ -1,0 +1,13 @@
+# Secrets - never commit these
+.env
+
+# Generated vector database (rebuilt by running Part 1)
+chromadb/
+
+# Python / Jupyter noise
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
